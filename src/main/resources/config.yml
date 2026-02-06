@@ -1,31 +1,87 @@
-# DontSpawn Configuration
+# ==========================
+# DontSpawn - Configuration
+# Paper 1.21.1
+# ==========================
+# Formato de entidades:
+# - Puedes usar "zombie" o "minecraft:zombie" en comandos.
+# - Internamente el plugin normaliza a "minecraft:<id>" en minúsculas. [cite:13]
 
 prefix: "&8[&cDontSpawn&8] &f"
 
+# Si quieres “desactivar” mensajes, puedes ponerlos en "" (vacío).
+# NOTA: Tu código SIEMPRE agrega prefix, así que para silencio total necesitarías cambiar ConfigManager#sendMessage. [cite:13][cite:15]
 messages:
-  no_permission: "&cNo tienes permiso para usar este comando"
-  entity_disabled: "&aLa entidad &e{entity} &aha sido deshabilitada {zone}"
-  entity_enabled: "&aLa entidad &e{entity} &aha sido habilitada {zone}"
-  entity_already_disabled: "&cLa entidad &e{entity} &cya esta deshabilitada"
-  entity_already_enabled: "&cLa entidad &e{entity} &cya esta habilitada"
-  invalid_entity: "&cTipo de entidad invalido: &e{entity}"
-  config_reloaded: "&aConfiguracion recargada correctamente"
-  zone_created: "&aZona &e{name} &acreada correctamente"
-  zone_deleted: "&aZona &e{name} &aeliminada correctamente"
+  no_permission: "&cNo tienes permiso para usar este comando."
+  entity_disabled: "&aLa entidad &e{entity} &aha sido deshabilitada &7({zone})."
+  entity_enabled: "&aLa entidad &e{entity} &aha sido habilitada &7({zone})."
+
+  entity_already_disabled: "&cLa entidad &e{entity} &cya estaba deshabilitada."
+  entity_already_enabled: "&cLa entidad &e{entity} &cya estaba habilitada."
+
+  invalid_entity: "&cTipo de entidad inválido: &e{entity}"
+  invalid_coordinates: "&cCoordenadas inválidas. &7Ejemplo: &f/ds zone create prueba 0 60 0 20 80 20"
+
+  config_reloaded: "&aConfiguración recargada correctamente."
+
+  zone_created: "&aZona &e{name} &acreada correctamente."
+  zone_deleted: "&aZona &e{name} &aeliminada correctamente."
   zone_not_found: "&cZona no encontrada: &e{name}"
-  invalid_coordinates: "&cCoordenadas invalidas"
-  usage_off: "&eUso: /ds off <entity> [zona] [x1 y1 z1] [x2 y2 z2]"
-  usage_on: "&eUso: /ds on <entity> [zona]"
-  usage_zone: "&eUso: /ds zone <create|delete|list> [nombre] [x1 y1 z1] [x2 y2 z2]"
-  list_header: "&8&m----------&r &cEntidades Deshabilitadas &8&m----------"
+
+  usage_off: "&eUso: &f/ds off <entidad> [zona] [x1 y1 z1] [x2 y2 z2]"
+  usage_on: "&eUso: &f/ds on <entidad> [zona]"
+  usage_zone: "&eUso: &f/ds zone <create|delete|list> [nombre] [x1 y1 z1] [x2 y2 z2]"
+
+  list_header: "&8&m----------&r &cEntidades deshabilitadas &8&m----------"
   list_global: "&e{entity} &7(Global)"
   list_zone: "&e{entity} &7(Zona: {zone})"
-  list_empty: "&7No hay entidades deshabilitadas"
-  zone_list_header: "&8&m----------&r &cZonas Configuradas &8&m----------"
-  zone_list_item: "&e{name} &7({world} | {x1},{y1},{z1} -> {x2},{y2},{z2})"
-  zone_list_empty: "&7No hay zonas configuradas"
+  list_empty: "&7No hay entidades deshabilitadas."
 
+  zone_list_header: "&8&m----------&r &cZonas configuradas &8&m----------"
+  zone_list_item: "&e{name} &7({world} | {x1},{y1},{z1} -> {x2},{y2},{z2})"
+  zone_list_empty: "&7No hay zonas configuradas."
+
+# ==========================
+# Global rules
+# ==========================
+# Entidades deshabilitadas globalmente.
+# Ejemplo:
+# disabled_entities:
+#   global:
+#     - "minecraft:zombie"
+#     - "minecraft:skeleton"
 disabled_entities:
   global: []
 
+# ==========================
+# Zones / Regions (legacy)
+# ==========================
+# OJO: Estas zonas se guardan en el config.yml cuando haces cambios.
+# Cada zona contiene:
+# - world: nombre del mundo
+# - x1 y1 z1 / x2 y2 z2: esquinas opuestas (el plugin normaliza min/max) [cite:11]
+# - disabled_entities: lista de entidades bloqueadas dentro de esa zona
+#
+# Ejemplo:
+# zones:
+#   spawn:
+#     world: "world"
+#     x1: -50
+#     y1: 0
+#     z1: -50
+#     x2: 50
+#     y2: 255
+#     z2: 50
+#     disabled_entities:
+#       - "minecraft:zombie"
+#       - "minecraft:creeper"
 zones: {}
+
+# ==========================
+# Extra settings (future-proof)
+# ==========================
+# Estas opciones NO las lee tu código todavía. Son para que luego puedas
+# implementar performance/debug sin cambiar el archivo otra vez. [file:1]
+settings:
+  debug: false
+  # Posible futura opción: loguear bloqueos en consola.
+  log_cancels: false

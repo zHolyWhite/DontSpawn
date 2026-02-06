@@ -2,48 +2,88 @@ package space.dontSpawn;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import space.dontSpawn.commands.DontSpawnCommand;
-import space.dontSpawn.listeners.EntitySpawnListener;
-import space.dontSpawn.managers.ConfigManager;
-import space.dontSpawn.managers.ZoneManager;
+import space.dontSpawn.debug.DebugManager;
+import space.dontSpawn.particle.ParticleManager;
+import space.dontSpawn.region.RegionManager;
+import space.dontSpawn.region.WandListener;
+import space.dontSpawn.spawn.SpawnListener;
+import space.dontSpawn.spawn.SpawnManager;
+import space.dontSpawn.storage.StorageManager;
 
 public class DontSpawn extends JavaPlugin {
 
     private static DontSpawn instance;
-    private ConfigManager configManager;
-    private ZoneManager zoneManager;
+
+    // Managers
+    private StorageManager storageManager;
+    private RegionManager regionManager;
+    private SpawnManager spawnManager;
+    private ParticleManager particleManager;
+    private DebugManager debugManager;
 
     @Override
     public void onEnable() {
         instance = this;
 
+        // Save default config
         saveDefaultConfig();
 
-        this.configManager = new ConfigManager(this);
-        this.zoneManager = new ZoneManager(this);
+        // Initialize managers in order
+        this.storageManager = new StorageManager(this);
+        this.regionManager = new RegionManager(this);
+        this.spawnManager = new SpawnManager(this);
+        this.particleManager = new ParticleManager(this);
+        this.debugManager = new DebugManager(this);
 
-        configManager.load();
+        // Load data
+        storageManager.loadAll();
 
+        // Register commands - CORREGIDO: usa "dontspawn" que es el comando declarado en plugin.yml
         getCommand("dontspawn").setExecutor(new DontSpawnCommand(this));
-        getServer().getPluginManager().registerEvents(new EntitySpawnListener(this), this);
 
-        getLogger().info("DontSpawn habilitado correctamente");
+        // Register listeners
+        getServer().getPluginManager().registerEvents(new SpawnListener(this), this);
+        getServer().getPluginManager().registerEvents(new WandListener(this), this);
+
+        getLogger().info("§aDontSpawn v" + getDescription().getVersion() + " enabled successfully!");
     }
 
     @Override
     public void onDisable() {
-        configManager.save();
-        getLogger().info("DontSpawn deshabilitado correctamente");
+        // Stop particle rendering
+        if (particleManager != null) {
+            particleManager.shutdown();
+        }
+
+        // Save all data
+        if (storageManager != null) {
+            storageManager.saveAll();
+        }
+
+        getLogger().info("§cDontSpawn disabled!");
     }
 
     public static DontSpawn getInstance() {
         return instance;
     }
 
-    public ConfigManager getConfigManager() {
-        return configManager;
+    public StorageManager getStorageManager() {
+        return storageManager;
     }
 
-    public ZoneManager getZoneManager() {
-        return zoneManager;
+    public RegionManager getRegionManager() {
+        return regionManager;
+    }
+
+    public SpawnManager getSpawnManager() {
+        return spawnManager;
+    }
+
+    public ParticleManager getParticleManager() {
+        return particleManager;
+    }
+
+    public DebugManager getDebugManager() {
+        return debugManager;
     }
 }

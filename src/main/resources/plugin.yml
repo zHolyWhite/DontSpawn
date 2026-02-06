@@ -1,8 +1,64 @@
 name: DontSpawn
-version: '1.0.0'
+version: '${version}'
 main: space.dontSpawn.DontSpawn
 api-version: '1.21'
 load: STARTUP
-authors: [ zSharkkWhitee ]
-description: mod para evitar que ciertas entidades spawneen
-website: https://x.com/zSharkkWhitee
+authors: [ zHolyWhite ]
+description: Advanced spawn control plugin for Paper servers
+website: https://x.com/zHolyWhite
+
+commands:
+  dontspawn:
+    description: DontSpawn main command
+    usage: /<command> [subcommand]
+    aliases: [dt, ds]
+
+permissions:
+  dontspawn.*:
+    description: All DontSpawn permissions
+    default: op
+    children:
+      dontspawn.disable: true
+      dontspawn.enable: true
+      dontspawn.list: true
+      dontspawn.info: true
+      dontspawn.reload: true
+      dontspawn.wand: true
+      dontspawn.view: true
+      dontspawn.region.create: true
+      dontspawn.region.delete: true
+      dontspawn.region.list: true
+      dontspawn.debug: true
+  dontspawn.disable:
+    description: Disable entity spawning
+    default: op
+  dontspawn.enable:
+    description: Enable entity spawning
+    default: op
+  dontspawn.list:
+    description: List spawn rules
+    default: op
+  dontspawn.info:
+    description: View plugin or region info
+    default: op
+  dontspawn.reload:
+    description: Reload plugin configuration
+    default: op
+  dontspawn.wand:
+    description: Get region selection wand
+    default: op
+  dontspawn.view:
+    description: View region borders with particles
+    default: op
+  dontspawn.region.create:
+    description: Create regions
+    default: op
+  dontspawn.region.delete:
+    description: Delete regions
+    default: op
+  dontspawn.region.list:
+    description: List regions
+    default: op
+  dontspawn.debug:
+    description: Toggle debug mode
+    default: op
