@@ -1,0 +1,8 @@
+name: DontSpawn
+version: '1.0.0'
+main: space.dontSpawn.DontSpawn
+api-version: '1.21'
+load: STARTUP
+authors: [ zSharkkWhitee ]
+description: mod para evitar que ciertas entidades spawneen
+website: https://x.com/zSharkkWhitee

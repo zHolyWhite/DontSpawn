@@ -1,0 +1,31 @@
+# DontSpawn Configuration
+
+prefix: "&8[&cDontSpawn&8] &f"
+
+messages:
+  no_permission: "&cNo tienes permiso para usar este comando"
+  entity_disabled: "&aLa entidad &e{entity} &aha sido deshabilitada {zone}"
+  entity_enabled: "&aLa entidad &e{entity} &aha sido habilitada {zone}"
+  entity_already_disabled: "&cLa entidad &e{entity} &cya esta deshabilitada"
+  entity_already_enabled: "&cLa entidad &e{entity} &cya esta habilitada"
+  invalid_entity: "&cTipo de entidad invalido: &e{entity}"
+  config_reloaded: "&aConfiguracion recargada correctamente"
+  zone_created: "&aZona &e{name} &acreada correctamente"
+  zone_deleted: "&aZona &e{name} &aeliminada correctamente"
+  zone_not_found: "&cZona no encontrada: &e{name}"
+  invalid_coordinates: "&cCoordenadas invalidas"
+  usage_off: "&eUso: /ds off <entity> [zona] [x1 y1 z1] [x2 y2 z2]"
+  usage_on: "&eUso: /ds on <entity> [zona]"
+  usage_zone: "&eUso: /ds zone <create|delete|list> [nombre] [x1 y1 z1] [x2 y2 z2]"
+  list_header: "&8&m----------&r &cEntidades Deshabilitadas &8&m----------"
+  list_global: "&e{entity} &7(Global)"
+  list_zone: "&e{entity} &7(Zona: {zone})"
+  list_empty: "&7No hay entidades deshabilitadas"
+  zone_list_header: "&8&m----------&r &cZonas Configuradas &8&m----------"
+  zone_list_item: "&e{name} &7({world} | {x1},{y1},{z1} -> {x2},{y2},{z2})"
+  zone_list_empty: "&7No hay zonas configuradas"
+
+disabled_entities:
+  global: []
+
+zones: {}
