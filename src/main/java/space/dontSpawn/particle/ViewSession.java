@@ -1,7 +1,6 @@
 package space.dontSpawn.particle;
 
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
@@ -13,8 +12,8 @@ public class ViewSession {
 
     public ViewSession(UUID playerUUID) {
         this.playerUUID = playerUUID;
-        this.particleType = Particle.FLAME;
-        this.density = 0.5;
+        this.particleType = Particle.END_ROD; // ✅ IMPROVED: Better default (white, visible, no physics)
+        this.density = 1.0; // ✅ IMPROVED: Better default density
     }
 
     public UUID getPlayerUUID() {

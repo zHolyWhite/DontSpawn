@@ -1,12 +1,18 @@
 package space.dontSpawn.commands.subcommands;
 
+import org.bukkit.Bukkit;
+import org.bukkit.block.Biome;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import space.dontSpawn.DontSpawn;
 import space.dontSpawn.commands.SubCommand;
+import space.dontSpawn.region.Region;
 import space.dontSpawn.spawn.SpawnPriority;
 import space.dontSpawn.spawn.SpawnRule;
 import space.dontSpawn.util.MessageUtil;
+import org.bukkit.World;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -60,13 +66,20 @@ public class EnableCommand implements SubCommand {
             return true;
         }
 
-        // Find and remove matching rule
-        boolean removed = false;
+        SpawnRule ruleToRemove = null;
 
         switch (scope) {
             case "global":
-                removed = removeRule(entityType, SpawnPriority.GLOBAL, null);
-                if (removed) {
+                for (SpawnRule rule : plugin.getSpawnManager().getRulesByPriority(SpawnPriority.GLOBAL)) {
+                    if (rule.getEntityType() == entityType) {
+                        ruleToRemove = rule;
+                        break;
+                    }
+                }
+
+                if (ruleToRemove != null) {
+                    plugin.getSpawnManager().removeRule(ruleToRemove);
+                    plugin.getStorageManager().saveAll();
                     MessageUtil.send(sender, "&aEnabled &e" + entityType.name() + " &aglobally");
                 } else {
                     MessageUtil.send(sender, "&cNo global rule found for &e" + entityType.name());
@@ -79,11 +92,20 @@ public class EnableCommand implements SubCommand {
                     return true;
                 }
                 String worldName = args[2];
-                removed = removeRule(entityType, SpawnPriority.WORLD, worldName);
-                if (removed) {
+
+                for (SpawnRule rule : plugin.getSpawnManager().getRulesByPriority(SpawnPriority.WORLD)) {
+                    if (rule.getEntityType() == entityType && worldName.equals(rule.getValue())) {
+                        ruleToRemove = rule;
+                        break;
+                    }
+                }
+
+                if (ruleToRemove != null) {
+                    plugin.getSpawnManager().removeRule(ruleToRemove);
+                    plugin.getStorageManager().saveAll();
                     MessageUtil.send(sender, "&aEnabled &e" + entityType.name() + " &ain world &e" + worldName);
                 } else {
-                    MessageUtil.send(sender, "&cNo world rule found for &e" + entityType.name() + " &cin &e" + worldName);
+                    MessageUtil.send(sender, "&cNo world rule found for &e" + entityType.name() + " &cin world &e" + worldName);
                 }
                 break;
 
@@ -93,11 +115,20 @@ public class EnableCommand implements SubCommand {
                     return true;
                 }
                 String regionName = args[2];
-                removed = removeRule(entityType, SpawnPriority.REGION, regionName);
-                if (removed) {
+
+                for (SpawnRule rule : plugin.getSpawnManager().getRulesByPriority(SpawnPriority.REGION)) {
+                    if (rule.getEntityType() == entityType && regionName.equals(rule.getValue())) {
+                        ruleToRemove = rule;
+                        break;
+                    }
+                }
+
+                if (ruleToRemove != null) {
+                    plugin.getSpawnManager().removeRule(ruleToRemove);
+                    plugin.getStorageManager().saveAll();
                     MessageUtil.send(sender, "&aEnabled &e" + entityType.name() + " &ain region &e" + regionName);
                 } else {
-                    MessageUtil.send(sender, "&cNo region rule found for &e" + entityType.name() + " &cin &e" + regionName);
+                    MessageUtil.send(sender, "&cNo region rule found for &e" + entityType.name() + " &cin region &e" + regionName);
                 }
                 break;
 
@@ -107,11 +138,20 @@ public class EnableCommand implements SubCommand {
                     return true;
                 }
                 String biomeName = args[2].toUpperCase();
-                removed = removeRule(entityType, SpawnPriority.BIOME, biomeName);
-                if (removed) {
+
+                for (SpawnRule rule : plugin.getSpawnManager().getRulesByPriority(SpawnPriority.BIOME)) {
+                    if (rule.getEntityType() == entityType && biomeName.equals(rule.getValue())) {
+                        ruleToRemove = rule;
+                        break;
+                    }
+                }
+
+                if (ruleToRemove != null) {
+                    plugin.getSpawnManager().removeRule(ruleToRemove);
+                    plugin.getStorageManager().saveAll();
                     MessageUtil.send(sender, "&aEnabled &e" + entityType.name() + " &ain biome &e" + biomeName);
                 } else {
-                    MessageUtil.send(sender, "&cNo biome rule found for &e" + entityType.name() + " &cin &e" + biomeName);
+                    MessageUtil.send(sender, "&cNo biome rule found for &e" + entityType.name() + " &cin biome &e" + biomeName);
                 }
                 break;
 
@@ -121,11 +161,20 @@ public class EnableCommand implements SubCommand {
                     return true;
                 }
                 String reason = args[2].toUpperCase();
-                removed = removeRule(entityType, SpawnPriority.REASON, reason);
-                if (removed) {
+
+                for (SpawnRule rule : plugin.getSpawnManager().getRulesByPriority(SpawnPriority.REASON)) {
+                    if (rule.getEntityType() == entityType && reason.equals(rule.getValue())) {
+                        ruleToRemove = rule;
+                        break;
+                    }
+                }
+
+                if (ruleToRemove != null) {
+                    plugin.getSpawnManager().removeRule(ruleToRemove);
+                    plugin.getStorageManager().saveAll();
                     MessageUtil.send(sender, "&aEnabled &e" + entityType.name() + " &afor spawn reason &e" + reason);
                 } else {
-                    MessageUtil.send(sender, "&cNo reason rule found for &e" + entityType.name() + " &cfor &e" + reason);
+                    MessageUtil.send(sender, "&cNo reason rule found for &e" + entityType.name() + " &cfor reason &e" + reason);
                 }
                 break;
 
@@ -137,32 +186,41 @@ public class EnableCommand implements SubCommand {
         return true;
     }
 
-    private boolean removeRule(EntityType entityType, SpawnPriority priority, String value) {
-        List<SpawnRule> rules = plugin.getSpawnManager().getRulesByPriority(priority);
-
-        for (SpawnRule rule : rules) {
-            if (rule.getEntityType() == entityType) {
-                if (value == null || (rule.getValue() != null && rule.getValue().equals(value))) {
-                    plugin.getSpawnManager().removeRule(rule);
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 1) {
             return Arrays.asList("global", "world", "region", "biome", "reason");
         }
+
         if (args.length == 2) {
             return Arrays.stream(EntityType.values())
                     .filter(EntityType::isAlive)
                     .map(EntityType::name)
                     .collect(Collectors.toList());
         }
+
+        if (args.length == 3) {
+            String scope = args[0].toLowerCase();
+
+            if (scope.equals("world")) {
+                return Bukkit.getWorlds().stream()
+                        .map(World::getName)
+                        .collect(Collectors.toList());
+            } else if (scope.equals("region")) {
+                return plugin.getRegionManager().getAllRegions().stream()
+                        .map(Region::getName)
+                        .collect(Collectors.toList());
+            } else if (scope.equals("biome")) {
+                return Arrays.stream(Biome.values())
+                        .map(Biome::name)
+                        .collect(Collectors.toList());
+            } else if (scope.equals("reason")) {
+                return Arrays.stream(CreatureSpawnEvent.SpawnReason.values())
+                        .map(Enum::name)
+                        .collect(Collectors.toList());
+            }
+        }
+
         return Collections.emptyList();
     }
 }

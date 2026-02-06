@@ -24,7 +24,11 @@ public class SpawnManager {
     }
 
     public void addRule(SpawnRule rule) {
-        rulesByPriority.get(rule.getPriority()).add(rule);
+        // Check for duplicates
+        List<SpawnRule> rules = rulesByPriority.get(rule.getPriority());
+        if (!rules.contains(rule)) {
+            rules.add(rule);
+        }
     }
 
     public void removeRule(SpawnRule rule) {
@@ -39,7 +43,7 @@ public class SpawnManager {
         if (region != null) {
             for (SpawnRule rule : rulesByPriority.get(SpawnPriority.REGION)) {
                 if (rule.getEntityType() == entityType &&
-                        rule.getValue().equals(region.getName())) {
+                        region.getName().equals(rule.getValue())) {
                     return true;
                 }
             }
@@ -49,7 +53,7 @@ public class SpawnManager {
         String biomeName = location.getBlock().getBiome().name();
         for (SpawnRule rule : rulesByPriority.get(SpawnPriority.BIOME)) {
             if (rule.getEntityType() == entityType &&
-                    rule.getValue().equals(biomeName)) {
+                    biomeName.equals(rule.getValue())) {
                 return true;
             }
         }
@@ -58,15 +62,16 @@ public class SpawnManager {
         String worldName = location.getWorld().getName();
         for (SpawnRule rule : rulesByPriority.get(SpawnPriority.WORLD)) {
             if (rule.getEntityType() == entityType &&
-                    rule.getValue().equals(worldName)) {
+                    worldName.equals(rule.getValue())) {
                 return true;
             }
         }
 
         // 3b. Check SpawnReason
+        String reasonName = reason.name();
         for (SpawnRule rule : rulesByPriority.get(SpawnPriority.REASON)) {
             if (rule.getEntityType() == entityType &&
-                    rule.getValue().equals(reason.name())) {
+                    reasonName.equals(rule.getValue())) {
                 return true;
             }
         }

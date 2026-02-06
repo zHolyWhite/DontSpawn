@@ -1,6 +1,8 @@
 package space.dontSpawn;
 
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 import space.dontSpawn.commands.DontSpawnCommand;
 import space.dontSpawn.debug.DebugManager;
 import space.dontSpawn.particle.ParticleManager;
@@ -21,6 +23,9 @@ public class DontSpawn extends JavaPlugin {
     private ParticleManager particleManager;
     private DebugManager debugManager;
 
+    // Auto-save task
+    private BukkitTask autoSaveTask;
+
     @Override
     public void onEnable() {
         instance = this;
@@ -38,18 +43,25 @@ public class DontSpawn extends JavaPlugin {
         // Load data
         storageManager.loadAll();
 
-        // Register commands - CORREGIDO: usa "dontspawn" que es el comando declarado en plugin.yml
+        // Register commands
         getCommand("dontspawn").setExecutor(new DontSpawnCommand(this));
 
         // Register listeners
         getServer().getPluginManager().registerEvents(new SpawnListener(this), this);
         getServer().getPluginManager().registerEvents(new WandListener(this), this);
 
+        startAutoSave();
+
         getLogger().info("§aDontSpawn v" + getDescription().getVersion() + " enabled successfully!");
     }
 
     @Override
     public void onDisable() {
+        // Cancel auto-save task
+        if (autoSaveTask != null) {
+            autoSaveTask.cancel();
+        }
+
         // Stop particle rendering
         if (particleManager != null) {
             particleManager.shutdown();
@@ -61,6 +73,13 @@ public class DontSpawn extends JavaPlugin {
         }
 
         getLogger().info("§cDontSpawn disabled!");
+    }
+
+    private void startAutoSave() {
+        autoSaveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> {
+            storageManager.saveAll();
+            getLogger().info("Auto-saved data.");
+        }, 6000L, 6000L); // 6000 ticks = 5 minutes
     }
 
     public static DontSpawn getInstance() {

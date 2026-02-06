@@ -1,87 +1,47 @@
 # ==========================
 # DontSpawn - Configuration
-# Paper 1.21.1
+# Target: Paper 1.21.1+
 # ==========================
-# Formato de entidades:
-# - Puedes usar "zombie" o "minecraft:zombie" en comandos.
-# - Internamente el plugin normaliza a "minecraft:<id>" en minúsculas. [cite:13]
 
-prefix: "&8[&cDontSpawn&8] &f"
+# Enables extra logging in console (SpawnListener -> DebugManager). [cite:78][cite:46]
+debug: false
 
-# Si quieres “desactivar” mensajes, puedes ponerlos en "" (vacío).
-# NOTA: Tu código SIEMPRE agrega prefix, así que para silencio total necesitarías cambiar ConfigManager#sendMessage. [cite:13][cite:15]
+# Chat prefix used in plugin messages.
+# Note: MessageUtil currently hardcodes a prefix in code (unless you already changed it),
+# so this key may be unused in your build. If you want it fully functional, tell me and
+# I’ll adapt MessageUtil to read this config. [cite:45]
+prefix: "&8[&cDontSpawn&8] &r"
+
 messages:
-  no_permission: "&cNo tienes permiso para usar este comando."
-  entity_disabled: "&aLa entidad &e{entity} &aha sido deshabilitada &7({zone})."
-  entity_enabled: "&aLa entidad &e{entity} &aha sido habilitada &7({zone})."
+  no_permission: "&cYou don't have permission to use this command."
+  subcommand_not_found: "&cSubcommand not found: &e{sub}"
+  player_only: "&cOnly players can use this command."
+  reloaded: "&aConfiguration reloaded."
 
-  entity_already_disabled: "&cLa entidad &e{entity} &cya estaba deshabilitada."
-  entity_already_enabled: "&cLa entidad &e{entity} &cya estaba habilitada."
+  # Wand / Region selection
+  wand_given: "&aWand given! &7Left click = Pos1, Right click = Pos2."
+  pos1_set: "&aPosition 1 set: &e{x}, {y}, {z}"
+  pos2_set: "&aPosition 2 set: &e{x}, {y}, {z}"
+  selection_complete: "&aSelection complete! Use &e/dt region create <name> &ato save."
+  selection_world_mismatch: "&cBoth positions must be in the same world!"
 
-  invalid_entity: "&cTipo de entidad inválido: &e{entity}"
-  invalid_coordinates: "&cCoordenadas inválidas. &7Ejemplo: &f/ds zone create prueba 0 60 0 20 80 20"
+  region_created: "&aRegion &e{name} &acreated successfully!"
+  region_deleted: "&aRegion &e{name} &adeleted successfully!"
+  region_not_found: "&cRegion not found: &e{name}"
 
-  config_reloaded: "&aConfiguración recargada correctamente."
+  # Rules
+  rule_added: "&aDisabled &e{entity} &a({scope}: &e{value}&a)."
+  rule_removed: "&aEnabled &e{entity} &a({scope}: &e{value}&a)."
 
-  zone_created: "&aZona &e{name} &acreada correctamente."
-  zone_deleted: "&aZona &e{name} &aeliminada correctamente."
-  zone_not_found: "&cZona no encontrada: &e{name}"
+  invalid_entity: "&cInvalid entity type: &e{entity}"
+  invalid_scope: "&cInvalid scope. Use: global, world, region, biome, reason"
+  invalid_world: "&cWorld not found: &e{world}"
+  invalid_biome: "&cInvalid biome: &e{biome}"
+  invalid_reason: "&cInvalid spawn reason: &e{reason}"
 
-  usage_off: "&eUso: &f/ds off <entidad> [zona] [x1 y1 z1] [x2 y2 z2]"
-  usage_on: "&eUso: &f/ds on <entidad> [zona]"
-  usage_zone: "&eUso: &f/ds zone <create|delete|list> [nombre] [x1 y1 z1] [x2 y2 z2]"
-
-  list_header: "&8&m----------&r &cEntidades deshabilitadas &8&m----------"
-  list_global: "&e{entity} &7(Global)"
-  list_zone: "&e{entity} &7(Zona: {zone})"
-  list_empty: "&7No hay entidades deshabilitadas."
-
-  zone_list_header: "&8&m----------&r &cZonas configuradas &8&m----------"
-  zone_list_item: "&e{name} &7({world} | {x1},{y1},{z1} -> {x2},{y2},{z2})"
-  zone_list_empty: "&7No hay zonas configuradas."
-
-# ==========================
-# Global rules
-# ==========================
-# Entidades deshabilitadas globalmente.
-# Ejemplo:
-# disabled_entities:
-#   global:
-#     - "minecraft:zombie"
-#     - "minecraft:skeleton"
-disabled_entities:
-  global: []
-
-# ==========================
-# Zones / Regions (legacy)
-# ==========================
-# OJO: Estas zonas se guardan en el config.yml cuando haces cambios.
-# Cada zona contiene:
-# - world: nombre del mundo
-# - x1 y1 z1 / x2 y2 z2: esquinas opuestas (el plugin normaliza min/max) [cite:11]
-# - disabled_entities: lista de entidades bloqueadas dentro de esa zona
-#
-# Ejemplo:
-# zones:
-#   spawn:
-#     world: "world"
-#     x1: -50
-#     y1: 0
-#     z1: -50
-#     x2: 50
-#     y2: 255
-#     z2: 50
-#     disabled_entities:
-#       - "minecraft:zombie"
-#       - "minecraft:creeper"
-zones: {}
-
-# ==========================
-# Extra settings (future-proof)
-# ==========================
-# Estas opciones NO las lee tu código todavía. Son para que luego puedas
-# implementar performance/debug sin cambiar el archivo otra vez. [file:1]
-settings:
-  debug: false
-  # Posible futura opción: loguear bloqueos en consola.
-  log_cancels: false
+# Optional: particle defaults (your current ViewCommand does not read these yet). [cite:79]
+# You can still keep them here to implement later without changing the config format.
+view:
+  default_particle: "END_ROD"
+  default_density: 1.0
+  render_period_ticks: 15

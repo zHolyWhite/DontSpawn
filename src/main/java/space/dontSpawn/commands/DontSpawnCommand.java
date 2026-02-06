@@ -28,6 +28,7 @@ public class DontSpawnCommand implements CommandExecutor, TabCompleter {
         registerSubCommand(new ReloadCommand(plugin));
         registerSubCommand(new WandCommand(plugin));
         registerSubCommand(new ViewCommand(plugin));
+        registerSubCommand(new RegionCommand(plugin));
     }
 
     private void registerSubCommand(SubCommand subCommand) {

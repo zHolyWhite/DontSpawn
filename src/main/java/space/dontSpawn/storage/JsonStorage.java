@@ -9,7 +9,6 @@ import space.dontSpawn.spawn.SpawnRule;
 import org.bukkit.entity.EntityType;
 
 import java.io.*;
-import java.util.List;
 
 public class JsonStorage {
 
@@ -55,6 +54,7 @@ public class JsonStorage {
             }
         } catch (IOException e) {
             plugin.getLogger().severe("Failed to save regions: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -64,27 +64,33 @@ public class JsonStorage {
 
         try (Reader reader = new FileReader(file)) {
             JsonArray array = gson.fromJson(reader, JsonArray.class);
+            if (array == null) return;
 
             for (JsonElement element : array) {
-                JsonObject obj = element.getAsJsonObject();
-                String name = obj.get("name").getAsString();
-                String world = obj.get("world").getAsString();
+                try {
+                    JsonObject obj = element.getAsJsonObject();
+                    String name = obj.get("name").getAsString();
+                    String world = obj.get("world").getAsString();
 
-                JsonObject boxObj = obj.getAsJsonObject("boundingBox");
-                BoundingBox box = new BoundingBox(
-                        boxObj.get("minX").getAsDouble(),
-                        boxObj.get("minY").getAsDouble(),
-                        boxObj.get("minZ").getAsDouble(),
-                        boxObj.get("maxX").getAsDouble(),
-                        boxObj.get("maxY").getAsDouble(),
-                        boxObj.get("maxZ").getAsDouble()
-                );
+                    JsonObject boxObj = obj.getAsJsonObject("boundingBox");
+                    BoundingBox box = new BoundingBox(
+                            boxObj.get("minX").getAsDouble(),
+                            boxObj.get("minY").getAsDouble(),
+                            boxObj.get("minZ").getAsDouble(),
+                            boxObj.get("maxX").getAsDouble(),
+                            boxObj.get("maxY").getAsDouble(),
+                            boxObj.get("maxZ").getAsDouble()
+                    );
 
-                Region region = new Region(name, world, box);
-                plugin.getRegionManager().addRegion(region);
+                    Region region = new Region(name, world, box);
+                    plugin.getRegionManager().addRegion(region);
+                } catch (Exception e) {
+                    plugin.getLogger().warning("Skipping invalid region in regions.json: " + element);
+                }
             }
         } catch (IOException e) {
             plugin.getLogger().severe("Failed to load regions: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -108,6 +114,7 @@ public class JsonStorage {
             }
         } catch (IOException e) {
             plugin.getLogger().severe("Failed to save rules: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -117,18 +124,24 @@ public class JsonStorage {
 
         try (Reader reader = new FileReader(file)) {
             JsonArray array = gson.fromJson(reader, JsonArray.class);
+            if (array == null) return;
 
             for (JsonElement element : array) {
-                JsonObject obj = element.getAsJsonObject();
-                EntityType entity = EntityType.valueOf(obj.get("entity").getAsString());
-                SpawnPriority priority = SpawnPriority.valueOf(obj.get("priority").getAsString());
-                String value = obj.has("value") ? obj.get("value").getAsString() : null;
+                try {
+                    JsonObject obj = element.getAsJsonObject();
+                    EntityType entity = EntityType.valueOf(obj.get("entity").getAsString());
+                    SpawnPriority priority = SpawnPriority.valueOf(obj.get("priority").getAsString());
+                    String value = obj.has("value") ? obj.get("value").getAsString() : null;
 
-                SpawnRule rule = new SpawnRule(entity, priority, value);
-                plugin.getSpawnManager().addRule(rule);
+                    SpawnRule rule = new SpawnRule(entity, priority, value);
+                    plugin.getSpawnManager().addRule(rule);
+                } catch (IllegalArgumentException e) {
+                    plugin.getLogger().warning("Skipping invalid rule in rules.json: " + element);
+                }
             }
         } catch (IOException e) {
             plugin.getLogger().severe("Failed to load rules: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }
